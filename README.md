@@ -1,3 +1,32 @@
 # Playwright QA Portfolio
 
-An independent QA portfolio in TypeScript, using a fictional vehicle-shipping workflow. No employer systems or data are used.
+Playwright + TypeScript tests for [Automation Exercise](https://automationexercise.com/),
+a public training storefront. This is an independent portfolio sample and does
+not use employer systems, real user credentials, or a live payment flow.
+
+## Run locally
+
+Requires Node.js 22 or newer:
+
+```sh
+npm ci
+npm run typecheck
+npm run test:api
+```
+
+The API suite uses the [practice API](https://automationexercise.com/api_list).
+It checks the public product catalog, search results, and the response to a
+missing required field. It sends no mutating requests. For each call, the suite
+checks the HTTP status first and then the JSON contract, including the API's
+separate `responseCode`.
+
+## API structure
+
+- `api/tests/`: thin specs with scenario data and named Steps calls.
+- `api/src/clients/`: endpoint calls using Playwright's `APIRequestContext`.
+- `api/src/test-data/`: routes, typed payloads, and expected contracts.
+- `api/src/fixtures/`: a test-scoped, anonymous request context.
+- `api/src/steps/`: named actions and assertions.
+
+See [AGENTS.md](AGENTS.md) for the test-writing rules. Failed tests retain traces. Use
+`npx playwright show-report` to open the HTML report.
