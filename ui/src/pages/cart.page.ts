@@ -1,5 +1,4 @@
 import type { Locator, Page } from '@playwright/test';
-import { step } from '../../../shared/step.js';
 import { assertAttribute, assertText, assertVisible } from '../steps/ui.assertions.js';
 import { BasePage } from './base.page.js';
 
@@ -21,29 +20,24 @@ export class CartPage extends BasePage {
     });
   }
 
-  @step()
   async proceedToCheckout(): Promise<void> {
     await this.checkoutButton.click();
   }
 
-  @step()
   async expectQuantity(productName: string, quantity: number): Promise<void> {
     const row = this.lineFor(productName);
     await assertVisible(row);
     await assertText(row.locator('.cart_quantity'), String(quantity));
   }
 
-  @step()
   async readUnitPrice(productName: string): Promise<string> {
     return this.lineFor(productName).locator('.cart_price').innerText();
   }
 
-  @step()
   async expectLineTotal(productName: string, expectedTotal: string): Promise<void> {
     await assertText(this.lineFor(productName).locator('.cart_total'), expectedTotal);
   }
 
-  @step()
   async expectCheckoutSignInPrompt(): Promise<void> {
     await assertVisible(this.checkoutDialog);
     await assertVisible(this.registerOrLogin);

@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test';
-import { step } from '../../../shared/step.js';
 import { assertMatchingNames, assertVisible } from '../steps/ui.assertions.js';
 import { BasePage } from './base.page.js';
 
@@ -19,22 +18,18 @@ export class ProductsPage extends BasePage {
     this.productNames = page.locator('.features_items .productinfo p');
   }
 
-  @step()
   async open(): Promise<void> {
     await this.openPath('/products');
   }
 
-  @step()
   async enterSearch(query: string): Promise<void> {
     await this.searchInput.fill(query);
   }
 
-  @step()
   async submitSearch(): Promise<void> {
     await this.searchButton.click();
   }
 
-  @step()
   async expectSearchResults(query: string, productName: string): Promise<void> {
     await assertVisible(this.searchResultsHeading);
     await assertMatchingNames(this.productNames, query, productName);

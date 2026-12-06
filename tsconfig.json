@@ -7,5 +7,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["playwright.config.ts", "shared/**/*.ts", "api/**/*.ts", "ui/**/*.ts"]
+  "include": ["playwright.config.ts", "api/**/*.ts", "ui/**/*.ts"]
 }
