@@ -1,58 +1,58 @@
 # Playwright QA Portfolio
 
-This independent sample uses Playwright Test and TypeScript to cover a fictional vehicle-shipping workflow. It runs against a local demo with synthetic data, not a production system. State lives in memory and resets when the demo exits.
+Playwright + TypeScript tests for [Automation Exercise](https://automationexercise.com/),
+a public training storefront. This is an independent portfolio sample and does
+not use employer systems, real user credentials, or a live payment flow.
 
 ## Run locally
 
-With Node.js 22 or newer:
+Requires Node.js 22 or newer:
 
 ```sh
 npm ci
+npm run lint
 npm run typecheck
 npm run test:api
 ```
 
-Playwright starts the demo automatically. No credentials or browser binaries are needed for API tests. To view the HTML report, run `npx playwright show-report`.
+The API suite uses the [practice API](https://automationexercise.com/api_list).
+It checks the public product catalog, search results, and the response to a
+missing required field. It sends no mutating requests. For each call, the suite
+checks the HTTP status first and then the JSON contract, including the API's
+separate `responseCode`.
 
-## API coverage
+## API structure
 
-| Business risk | What the suite checks |
-| --- | --- |
-| A booking is acknowledged but lost | Create a shipment, then retrieve its route and initial status |
-| Shipment status jumps ahead | Advance through pickup and delivery; reject a jump and verify the stored state is unchanged |
-| Invalid data or links are accepted | Reject a blank destination; return 404 for an unknown booking |
+- `api/tests/`: thin specs with scenario data and named Steps calls.
+- `api/src/clients/`: endpoint calls using Playwright's `APIRequestContext`.
+- `api/src/test-data/`: routes, typed payloads, and expected contracts.
+- `api/src/fixtures/`: a test-scoped, anonymous request context.
+- `api/src/steps/`: assertions and `@step()` entries in the Playwright report.
 
-### API test structure
+The lint command checks test file placement, assertion boundaries, decorated
+methods, and the absence of fixed sleeps. Failed tests retain traces. Use
+`npx playwright show-report` to open the HTML report.
 
-- `tests/api/shipments.client.ts`: endpoint paths, typed requests and response parsing.
-- `tests/fixtures/shipment-api.fixture.ts`: a test-scoped client and opt-in setup for booked shipments.
-- `tests/shipments.api.spec.ts`: scenarios and assertions, not transport details.
-
-A mutation test never shares its shipment with another test. The runner starts a
-fresh in-memory service, so no test data survives the run.
-
-## Browser coverage
-
-Install Chromium once, then run the full suite:
+## Browser suite
 
 ```sh
 npx playwright install chromium
 npm test
 ```
 
-To run only the UI checks: `npx playwright test --project=chromium`.
+Run only UI tests with `npx playwright test --project=chromium`. On Linux,
+install browser system dependencies with `npx playwright install --with-deps chromium`.
 
-The browser tests cover a successful booking cross-checked against the API,
-required-field validation, and a retry after a simulated one-time service outage.
-Only the first response in the outage test is stubbed; retry uses the real local
-demo API. Tests use accessible locators and Playwright's auto-waiting assertions.
+- `ui/tests/` contains specs with readable Steps calls and explicit test data.
+- `ui/src/pages/` contains small Page Objects with private locators and
+  atomic actions. The page-level `expect…` methods delegate to assertion
+  helpers in `ui/src/steps/`.
+- `ui/src/steps/` owns the Playwright assertions and composes user actions into
+  report steps.
+- `ui/src/fixtures/` gives each guest scenario its own browser context, so
+  cart state is never shared. No account or order is created.
 
-### Browser test structure
-
-- `tests/pages/shipment-booking.page.ts`: the booking page's locators and actions.
-- `tests/fixtures/shipment-ui.fixture.ts`: browser setup and opt-in fault injection.
-- `tests/shipments.ui.spec.ts`: scenarios and user-visible expectations.
-
-The Page Object does not make assertions or know about the API. The spec owns
-the assertions and uses the same API client as the API suite to cross-check
-a booked shipment against the stored record.
+The browser scenarios cover catalog search, cart quantity and line total, and
+the sign-in prompt when a guest tries to check out. See the
+[official practice scenarios](https://automationexercise.com/test_cases).
+The public site's uptime is an external dependency.
