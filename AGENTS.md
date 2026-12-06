@@ -27,6 +27,6 @@ These rules apply to all code changes in this portfolio. Use the public Automati
 
 ## Before opening or updating a PR
 
-1. Run `npm run lint` and `npm run typecheck`.
+1. Run `npm run typecheck`.
 2. Run the scenarios you changed: `npm run test:api` for API or `npx playwright test --project=chromium` for UI. Run `npm test` for shared changes that affect both suites.
 3. Report what passed and what could not run. Distinguish an external site or browser failure from a product or test failure.

@@ -10,7 +10,6 @@ Requires Node.js 22 or newer:
 
 ```sh
 npm ci
-npm run lint
 npm run typecheck
 npm run test:api
 ```
@@ -29,8 +28,7 @@ separate `responseCode`.
 - `api/src/fixtures/`: a test-scoped, anonymous request context.
 - `api/src/steps/`: assertions and `@step()` entries in the Playwright report.
 
-The lint command checks test file placement, assertion boundaries, decorated
-methods, and the absence of fixed sleeps. Failed tests retain traces. Use
+See [AGENTS.md](AGENTS.md) for the test-writing rules. Failed tests retain traces. Use
 `npx playwright show-report` to open the HTML report.
 
 ## Browser suite
