@@ -6,7 +6,12 @@ test('exposes a valid product catalog', async ({ catalog }): Promise<void> => {
 });
 
 test('returns matching catalog products for a valid search field', async ({ catalog }): Promise<void> => {
-  await catalog.verifyProductSearch(tshirtSearch);
+  const referenceCatalog = await catalog.loadCatalogWithControlProduct(
+    tshirtSearch.catalog,
+    tshirtSearch.nonMatchingProduct,
+  );
+  const response = await catalog.searchProducts(tshirtSearch.form);
+  await catalog.verifySearchResults(response, referenceCatalog, tshirtSearch);
 });
 
 test('reports a missing search field in its error envelope', async ({ catalog }): Promise<void> => {

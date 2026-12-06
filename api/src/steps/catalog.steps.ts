@@ -4,6 +4,7 @@ import type { CatalogClient } from '../clients/catalog.client';
 import type {
   CatalogErrorBody,
   CatalogSearchCase,
+  CatalogSearchForm,
   CatalogSuccessBody,
   CatalogSuccessContract,
   MissingCatalogSearchCase,
@@ -20,13 +21,30 @@ export class CatalogSteps {
   }
 
   @step()
-  async verifyProductSearch(data: CatalogSearchCase): Promise<void> {
-    const list = await this.verifySuccessfulCatalogResponse(await this.catalog.list(), data.catalog);
+  async loadCatalogWithControlProduct(
+    expected: CatalogSuccessContract,
+    controlProduct: CatalogSearchCase['nonMatchingProduct'],
+  ): Promise<Product[]> {
+    const response = await this.catalog.list();
+    const products = await this.verifySuccessfulCatalogResponse(response, expected);
+    expect(products, `Unfiltered catalog includes ${controlProduct.name} (ID ${controlProduct.id})`)
+      .toEqual(expect.arrayContaining([expect.objectContaining(controlProduct)]));
+    return products;
+  }
+
+  @step()
+  async searchProducts(form: CatalogSearchForm): Promise<APIResponse> {
+    return this.catalog.search(form);
+  }
+
+  @step()
+  async verifySearchResults(
+    response: APIResponse,
+    referenceCatalog: readonly Product[],
+    data: Pick<CatalogSearchCase, 'expected' | 'nonMatchingProduct'>,
+  ): Promise<void> {
+    const matches = await this.verifySuccessfulCatalogResponse(response, data.expected);
     const { id: nonMatchingId, name: nonMatchingName } = data.nonMatchingProduct;
-    expect(list, `Unfiltered catalog includes ${nonMatchingName} (ID ${nonMatchingId})`).toEqual(
-      expect.arrayContaining([expect.objectContaining(data.nonMatchingProduct)]),
-    );
-    const matches = await this.verifySuccessfulCatalogResponse(await this.catalog.search(data.form), data.expected);
 
     expect(matches).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: data.expected.sampleProductName }),
@@ -35,7 +53,7 @@ export class CatalogSteps {
     expect(matches.map(({ id }) => id), `Search excludes ${nonMatchingName} (ID ${nonMatchingId})`)
       .not.toContain(nonMatchingId);
 
-    const catalogIds = new Set(list.map(({ id }) => id));
+    const catalogIds = new Set(referenceCatalog.map(({ id }) => id));
     for (const { id } of matches) {
       expect(catalogIds.has(id), `Product ID ${id} exists in the catalog`).toBe(true);
     }
