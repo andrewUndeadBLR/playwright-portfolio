@@ -22,11 +22,18 @@ export class CatalogSteps {
   @step()
   async verifyProductSearch(data: CatalogSearchCase): Promise<void> {
     const list = await this.verifySuccessfulCatalogResponse(await this.catalog.list(), data.catalog);
+    const { id: nonMatchingId, name: nonMatchingName } = data.nonMatchingProduct;
+    expect(list, `Unfiltered catalog includes ${nonMatchingName} (ID ${nonMatchingId})`).toEqual(
+      expect.arrayContaining([expect.objectContaining(data.nonMatchingProduct)]),
+    );
     const matches = await this.verifySuccessfulCatalogResponse(await this.catalog.search(data.form), data.expected);
 
     expect(matches).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: data.expected.sampleProductName }),
     ]));
+
+    expect(matches.map(({ id }) => id), `Search excludes ${nonMatchingName} (ID ${nonMatchingId})`)
+      .not.toContain(nonMatchingId);
 
     const catalogIds = new Set(list.map(({ id }) => id));
     for (const { id } of matches) {
