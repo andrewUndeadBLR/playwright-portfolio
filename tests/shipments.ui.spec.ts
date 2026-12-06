@@ -1,59 +1,45 @@
-import { expect, test, type Page } from '@playwright/test';
+import { readShipment } from './api/shipments.client.js';
+import { sampleRoute } from './fixtures/shipment.data.js';
+import { expect, test } from './fixtures/shipment-ui.fixture.js';
 
-const cities = { pickup: 'Austin, TX', delivery: 'Denver, CO' } as const;
+test('books a shipment and shows details that match the stored record', async ({ bookingPage, shipmentApi }) => {
+  await bookingPage.enterRoute(sampleRoute);
+  await bookingPage.bookShipment();
 
-async function fillRoute(page: Page) {
-  await page.getByLabel('Pickup city').fill(cities.pickup);
-  await page.getByLabel('Delivery city').fill(cities.delivery);
-}
-
-test.beforeEach(async ({ page }) => {
-  await page.goto('/');
-});
-
-test('books a shipment and shows details that match the stored record', async ({ page, request }) => {
-  await fillRoute(page);
-  await page.getByRole('button', { name: 'Book shipment' }).click();
-
-  await expect(page.getByRole('status')).toHaveText('Shipment booked.');
-  const details = page.getByRole('region', { name: 'Shipment details' });
-  await expect(details.getByText('Austin, TX → Denver, CO')).toBeVisible();
-  await expect(details.getByText('BOOKED', { exact: true })).toBeVisible();
-  const id = (await details.locator('#shipment-id').innerText()).trim();
+  await expect(bookingPage.bookingStatus).toHaveText('Shipment booked.');
+  await expect(bookingPage.displayedRoute).toHaveText(`${sampleRoute.pickup} → ${sampleRoute.delivery}`);
+  await expect(bookingPage.displayedShipmentStatus).toHaveText('BOOKED');
+  const id = await bookingPage.shipmentId();
   expect(id).not.toBe('');
 
-  const saved = await request.get('/api/shipments/' + encodeURIComponent(id));
+  const saved = await shipmentApi.getShipment(id);
   expect(saved.status()).toBe(200);
-  expect(await saved.json()).toEqual({ id, ...cities, status: 'BOOKED' });
+  expect(await readShipment(saved)).toEqual({ id, ...sampleRoute, status: 'BOOKED' });
 });
 
-test('prompts for a missing delivery city before submitting', async ({ page }) => {
-  await page.getByLabel('Pickup city').fill(cities.pickup);
-  await page.getByRole('button', { name: 'Book shipment' }).click();
+test('prompts for a missing delivery city before submitting', async ({ bookingPage }) => {
+  await bookingPage.enterPickupCity(sampleRoute.pickup);
+  await bookingPage.bookShipment();
 
-  const delivery = page.getByLabel('Delivery city');
-  await expect(delivery).toBeFocused();
-  await expect(delivery).toHaveJSProperty('value', '');
-  expect(await delivery.evaluate(element => (element as HTMLInputElement).validity.valueMissing)).toBe(true);
-  await expect(page.getByRole('status')).toBeEmpty();
-  await expect(page.getByRole('region', { name: 'Shipment details' })).toBeHidden();
+  await expect(bookingPage.deliveryCity).toBeFocused();
+  await expect(bookingPage.deliveryCity).toHaveValue('');
+  expect(await bookingPage.isDeliveryCityMissing()).toBe(true);
+  await expect(bookingPage.bookingStatus).toBeEmpty();
+  await expect(bookingPage.details).toBeHidden();
 });
 
-test('keeps entered cities after a single 503 and allows a successful retry', async ({ page }) => {
-  await page.route('**/api/shipments', async route => {
-    await route.fulfill({ status: 503, json: { error: 'Service unavailable' } });
-  }, { times: 1 });
+test('keeps entered cities after a single 503 and allows a successful retry', async ({ bookingPage, failNextBooking }) => {
+  await failNextBooking();
+  await bookingPage.enterRoute(sampleRoute);
+  await bookingPage.bookShipment();
 
-  await fillRoute(page);
-  const book = page.getByRole('button', { name: 'Book shipment' });
-  await book.click();
+  await expect(bookingPage.bookingError).toHaveText('Could not book shipment. Please try again.');
+  await expect(bookingPage.pickupCity).toHaveValue(sampleRoute.pickup);
+  await expect(bookingPage.deliveryCity).toHaveValue(sampleRoute.delivery);
+  await expect(bookingPage.details).toBeHidden();
 
-  await expect(page.getByRole('alert')).toHaveText('Could not book shipment. Please try again.');
-  await expect(page.getByLabel('Pickup city')).toHaveValue(cities.pickup);
-  await expect(page.getByLabel('Delivery city')).toHaveValue(cities.delivery);
-  await expect(page.getByRole('region', { name: 'Shipment details' })).toBeHidden();
+  await bookingPage.bookShipment();
 
-  await book.click();
-  await expect(page.getByRole('status')).toHaveText('Shipment booked.');
-  await expect(page.getByRole('alert')).toBeEmpty();
+  await expect(bookingPage.bookingStatus).toHaveText('Shipment booked.');
+  await expect(bookingPage.bookingError).toBeEmpty();
 });
