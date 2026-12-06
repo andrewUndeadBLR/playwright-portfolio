@@ -23,3 +23,19 @@ Playwright starts the demo automatically. No credentials or browser binaries are
 | Invalid data or links are accepted | Reject a blank destination; return 404 for an unknown booking |
 
 Each stateful case creates its own shipment, so tests can run in parallel without shared records.
+
+## Browser coverage
+
+Install Chromium once, then run the full suite:
+
+```sh
+npx playwright install chromium
+npm test
+```
+
+To run only the UI checks: `npx playwright test --project=chromium`.
+
+The browser tests cover a successful booking cross-checked against the API,
+required-field validation, and a retry after a simulated one-time service outage.
+Only the first response in the outage test is stubbed; retry uses the real local
+demo API. Tests use accessible locators and Playwright's auto-waiting assertions.

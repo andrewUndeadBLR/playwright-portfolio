@@ -14,5 +14,8 @@ export default defineConfig({
     url: `${baseURL}/health`,
     reuseExistingServer: false,
   },
-  projects: [{ name: 'api', testMatch: /\.api\.spec\.ts$/ }],
+  projects: [
+    { name: 'api', testMatch: /\.api\.spec\.ts$/ },
+    { name: 'chromium', testMatch: /\.ui\.spec\.ts$/, use: { browserName: 'chromium' } },
+  ],
 });
