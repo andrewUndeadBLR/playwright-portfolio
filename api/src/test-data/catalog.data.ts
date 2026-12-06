@@ -38,6 +38,7 @@ export interface CatalogSuccessContract {
 export interface CatalogSearchCase {
   form: CatalogSearchForm;
   catalog: CatalogSuccessContract;
+  nonMatchingProduct: Pick<Product, 'id' | 'name'>;
   expected: CatalogSuccessContract & { sampleProductName: string };
 }
 
@@ -58,6 +59,7 @@ export const productsList: CatalogSuccessContract = {
 export const tshirtSearch: CatalogSearchCase = {
   form: { [catalogFormFields.searchProduct]: 'tshirt' },
   catalog: productsList,
+  nonMatchingProduct: { id: 1, name: 'Blue Top' },
   expected: { ...productsList, sampleProductName: 'Men Tshirt' },
 };
 
