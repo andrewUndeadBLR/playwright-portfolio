@@ -1,6 +1,8 @@
 # Playwright QA Portfolio
 
-This independent sample uses Playwright Test and TypeScript to cover a fictional vehicle-shipping workflow. It runs against a local demo with synthetic data, not a production system. State lives in memory and resets when the demo exits.
+API automation for [Automation Exercise](https://automationexercise.com/),
+a public practice storefront. This is an independent portfolio sample, not a
+test suite for any employer or production checkout.
 
 ## Run locally
 
@@ -12,21 +14,15 @@ npm run typecheck
 npm run test:api
 ```
 
-Playwright starts the demo automatically. No credentials or browser binaries are needed for API tests. To view the HTML report, run `npx playwright show-report`.
+The API suite calls the [documented practice endpoints](https://automationexercise.com/api_list).
+It does not need credentials or a browser. The suite exercises catalog reads and
+search, including the documented missing-parameter response. No accounts are
+created and no orders are placed.
 
-## API coverage
+### Test layers
 
-| Business risk | What the suite checks |
-| --- | --- |
-| A booking is acknowledged but lost | Create a shipment, then retrieve its route and initial status |
-| Shipment status jumps ahead | Advance through pickup and delivery; reject a jump and verify the stored state is unchanged |
-| Invalid data or links are accepted | Reject a blank destination; return 404 for an unknown booking |
-
-### API test structure
-
-- `tests/api/shipments.client.ts`: endpoint paths, typed requests and response parsing.
-- `tests/fixtures/shipment-api.fixture.ts`: a test-scoped client and opt-in setup for booked shipments.
-- `tests/shipments.api.spec.ts`: scenarios and assertions, not transport details.
-
-A mutation test never shares its shipment with another test. The runner starts a
-fresh in-memory service, so no test data survives the run.
+- `*.spec.ts` describe the scenario through named steps.
+- `tests/steps/` holds assertions and readable Playwright report steps.
+- `tests/api/` builds requests; fixtures supply test-scoped dependencies.
+- Failed runs retain Playwright traces. Open the HTML report with
+  `npx playwright show-report`.
