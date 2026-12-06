@@ -22,4 +22,11 @@ Playwright starts the demo automatically. No credentials or browser binaries are
 | Shipment status jumps ahead | Advance through pickup and delivery; reject a jump and verify the stored state is unchanged |
 | Invalid data or links are accepted | Reject a blank destination; return 404 for an unknown booking |
 
-Each stateful case creates its own shipment, so tests can run in parallel without shared records.
+### API test structure
+
+- `tests/api/shipments.client.ts`: endpoint paths, typed requests and response parsing.
+- `tests/fixtures/shipment-api.fixture.ts`: a test-scoped client and opt-in setup for booked shipments.
+- `tests/shipments.api.spec.ts`: scenarios and assertions, not transport details.
+
+A mutation test never shares its shipment with another test. The runner starts a
+fresh in-memory service, so no test data survives the run.
