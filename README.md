@@ -26,7 +26,7 @@ separate `responseCode`.
 - `api/src/clients/`: endpoint calls using Playwright's `APIRequestContext`.
 - `api/src/test-data/`: routes, typed payloads, and expected contracts.
 - `api/src/fixtures/`: a test-scoped, anonymous request context.
-- `api/src/steps/`: assertions and `@step()` entries in the Playwright report.
+- `api/src/steps/`: named actions and assertions.
 
 See [AGENTS.md](AGENTS.md) for the test-writing rules. Failed tests retain traces. Use
 `npx playwright show-report` to open the HTML report.

@@ -1,5 +1,4 @@
 import { expect, type APIResponse } from '@playwright/test';
-import { step } from '../../../shared/step';
 import type { CatalogClient } from '../clients/catalog.client';
 import type {
   CatalogErrorBody,
@@ -14,13 +13,11 @@ import type {
 export class CatalogSteps {
   constructor(private readonly catalog: CatalogClient) {}
 
-  @step()
   async verifyProductsList(expected: CatalogSuccessContract): Promise<void> {
     const response = await this.catalog.list();
     await this.verifySuccessfulCatalogResponse(response, expected);
   }
 
-  @step()
   async loadCatalogWithControlProduct(
     expected: CatalogSuccessContract,
     controlProduct: CatalogSearchCase['nonMatchingProduct'],
@@ -32,12 +29,10 @@ export class CatalogSteps {
     return products;
   }
 
-  @step()
   async searchProducts(form: CatalogSearchForm): Promise<APIResponse> {
     return this.catalog.search(form);
   }
 
-  @step()
   async verifySearchResults(
     response: APIResponse,
     referenceCatalog: readonly Product[],
@@ -59,7 +54,6 @@ export class CatalogSteps {
     }
   }
 
-  @step()
   async verifyMissingSearchIsRejected(data: MissingCatalogSearchCase): Promise<void> {
     const response = await this.catalog.search(data.form);
     expect(response.status(), `HTTP status for ${response.url()} (error envelope is transported via HTTP 200)`)
@@ -71,7 +65,6 @@ export class CatalogSteps {
     expect(body.products).toBeUndefined();
   }
 
-  @step()
   private async verifySuccessfulCatalogResponse(
     response: APIResponse,
     expected: CatalogSuccessContract,
