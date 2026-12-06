@@ -1,28 +1,34 @@
 # Playwright QA Portfolio
 
-API automation for [Automation Exercise](https://automationexercise.com/),
-a public practice storefront. This is an independent portfolio sample, not a
-test suite for any employer or production checkout.
+Playwright + TypeScript tests for [Automation Exercise](https://automationexercise.com/),
+a public training storefront. This is an independent portfolio sample and does
+not use employer systems, real user credentials, or a live payment flow.
 
 ## Run locally
 
-With Node.js 22 or newer:
+Requires Node.js 22 or newer:
 
 ```sh
 npm ci
+npm run lint
 npm run typecheck
 npm run test:api
 ```
 
-The API suite calls the [documented practice endpoints](https://automationexercise.com/api_list).
-It does not need credentials or a browser. The suite exercises catalog reads and
-search, including the documented missing-parameter response. No accounts are
-created and no orders are placed.
+The API suite uses the [practice API](https://automationexercise.com/api_list).
+It checks the public product catalog, search results, and the response to a
+missing required field. It sends no mutating requests. For each call, the suite
+checks the HTTP status first and then the JSON contract, including the API's
+separate `responseCode`.
 
-### Test layers
+## API structure
 
-- `*.spec.ts` describe the scenario through named steps.
-- `tests/steps/` holds assertions and readable Playwright report steps.
-- `tests/api/` builds requests; fixtures supply test-scoped dependencies.
-- Failed runs retain Playwright traces. Open the HTML report with
-  `npx playwright show-report`.
+- `api/tests/`: thin specs with scenario data and named Steps calls.
+- `api/src/clients/`: endpoint calls using Playwright's `APIRequestContext`.
+- `api/src/test-data/`: routes, typed payloads, and expected contracts.
+- `api/src/fixtures/`: a test-scoped, anonymous request context.
+- `api/src/steps/`: assertions and `@step()` entries in the Playwright report.
+
+The lint command checks test file placement, assertion boundaries, decorated
+methods, and the absence of fixed sleeps. Failed tests retain traces. Use
+`npx playwright show-report` to open the HTML report.

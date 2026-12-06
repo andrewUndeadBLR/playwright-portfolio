@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: '.',
   fullyParallel: true,
   workers: 2,
   forbidOnly: !!process.env.CI,
@@ -11,5 +11,5 @@ export default defineConfig({
     baseURL: process.env.BASE_URL ?? 'https://automationexercise.com',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'api', testMatch: /\.api\.spec\.ts$/ }],
+  projects: [{ name: 'api', testMatch: '**/api/tests/**/*.spec.ts' }],
 });

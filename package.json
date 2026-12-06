@@ -8,11 +8,12 @@
   "scripts": {
     "test": "playwright test",
     "test:api": "playwright test --project=api",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "node scripts/lint-test-layout.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "@types/node": "22.20.7",
-    "typescript": "7.0.2"
+    "typescript": "5.9.3"
   }
 }
