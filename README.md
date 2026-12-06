@@ -30,3 +30,27 @@ separate `responseCode`.
 
 See [AGENTS.md](AGENTS.md) for the test-writing rules. Failed tests retain traces. Use
 `npx playwright show-report` to open the HTML report.
+
+## Browser suite
+
+```sh
+npx playwright install chromium
+npm test
+```
+
+Run only UI tests with `npx playwright test --project=chromium`. On Linux,
+install browser system dependencies with `npx playwright install --with-deps chromium`.
+
+- `ui/tests/` contains specs with readable Steps calls and explicit test data.
+- `ui/src/pages/` contains small Page Objects with private locators and
+  atomic actions. The page-level `expect…` methods delegate to assertion
+  helpers in `ui/src/steps/`.
+- `ui/src/steps/` owns the Playwright assertions and composes user actions into
+  named scenario steps.
+- `ui/src/fixtures/` gives each guest scenario its own browser context, so
+  cart state is never shared. No account or order is created.
+
+The browser scenarios cover catalog search, cart quantity and line total, and
+the sign-in prompt when a guest tries to check out. See the
+[official practice scenarios](https://automationexercise.com/test_cases).
+The public site's uptime is an external dependency.

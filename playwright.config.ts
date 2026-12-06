@@ -11,5 +11,8 @@ export default defineConfig({
     baseURL: process.env.BASE_URL ?? 'https://automationexercise.com',
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'api', testMatch: '**/api/tests/**/*.spec.ts' }],
+  projects: [
+    { name: 'api', testMatch: '**/api/tests/**/*.spec.ts' },
+    { name: 'chromium', testMatch: '**/ui/tests/**/*.spec.ts', use: { browserName: 'chromium' } },
+  ],
 });
