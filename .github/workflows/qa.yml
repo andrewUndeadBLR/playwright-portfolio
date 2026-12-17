@@ -1,0 +1,35 @@
+name: Playwright QA
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Install Chromium for browser tests
+        if: hashFiles('ui/tests/**/*.spec.ts') != ''
+        run: npx playwright install --with-deps chromium
+      - name: Run available suites
+        if: hashFiles('api/tests/**/*.spec.ts', 'ui/tests/**/*.spec.ts') != ''
+        run: npm test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
