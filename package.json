@@ -9,11 +9,12 @@
     "test": "playwright test",
     "test:api": "playwright test --project=api",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint api playwright.config.ts",
-    "format:check": "prettier --check api playwright.config.ts eslint.config.mjs",
+    "lint": "eslint api ui playwright.config.ts",
+    "format:check": "prettier --check api ui playwright.config.ts eslint.config.mjs",
     "check": "npm run typecheck && npm run lint && npm run format:check",
     "report": "playwright show-report",
-    "test:debug": "playwright test --debug"
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --project=chromium"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
